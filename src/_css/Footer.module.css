@@ -1,0 +1,56 @@
+.footer {
+  margin-top: 80px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-surface);
+}
+.footerInner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 40px;
+  padding: 56px 28px 40px;
+}
+.footerCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.footerCol a {
+  transition: color 0.15s ease;
+}
+.footerCol a:hover {
+  color: var(--accent-wave);
+}
+.footerBrand p {
+  max-width: 34ch;
+  line-height: 1.6;
+}
+.footerLogo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+}
+.footerLogoDot {
+  color: var(--accent-wave);
+}
+.footerHeading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+.footerBottom {
+  border-top: 1px solid var(--line);
+  padding: 18px 28px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+@media (max-width: 720px) {
+  .footerInner {
+    grid-template-columns: 1fr;
+  }
+}

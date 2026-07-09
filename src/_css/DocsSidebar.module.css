@@ -1,0 +1,113 @@
+.docsSidebar {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.docsSidebarGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.docsSidebarHeading {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.docsSidebarLink {
+  font-size: 14px;
+  color: var(--ink-muted);
+  padding: 7px 10px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.docsSidebarLink:hover {
+  color: var(--ink);
+  background: rgba(234, 243, 251, 0.04);
+}
+.isActive {
+  color: var(--accent-wave);
+  background: rgba(47, 211, 232, 0.08);
+  border-left-color: var(--accent-wave);
+  font-weight: 600;
+}
+
+.docsSidebarItem {
+  display: flex;
+  flex-direction: column;
+}
+.docsSidebarRow {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+}
+.docsSidebarRow.isActive {
+  background: transparent;
+}
+.docsSidebarRow .docsSidebarLink {
+  flex: 1;
+  border-left: none;
+  border-radius: 8px 0 0 8px;
+}
+.docsSidebarRow.isActive .docsSidebarLink {
+  color: var(--accent-wave);
+  background: rgba(47, 211, 232, 0.08);
+  font-weight: 600;
+}
+.docsSidebarToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-radius: 0 8px 8px 0;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.docsSidebarToggle:hover {
+  color: var(--ink);
+  background: rgba(234, 243, 251, 0.06);
+}
+.chevron {
+  transition: transform 0.18s ease;
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
+.docsSubList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  gap: 1px;
+}
+.docsSubLink {
+  font-size: 12.5px;
+  font-family: var(--font-mono);
+  color: var(--ink-faint);
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.docsSubLink:hover {
+  color: var(--accent-wave);
+  background: rgba(47, 211, 232, 0.06);
+}
+@media (max-width: 860px) {
+  .docsSidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
