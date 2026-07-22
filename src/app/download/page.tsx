@@ -16,59 +16,59 @@ type Release = {
 
 const releases: Release[] = [
   {
-    version: "1.0.0",
-    date: "01 aug 2026",
+    version: "2.4.1",
+    date: "28 jun 2026",
     latest: true,
-    notes: "O WDTL 1.0.0 fornece uma base estável para criação de pipelines de transformação de dados, permitindo desenvolver fluxos de processamento de maneira simples, organizada e eficiente.",
+    notes: "Correções no motor de expressões (precedência de IN/LIKE) e mensagens de erro do compilador mais claras.",
     platforms: [
-      { label: "macOS (Apple Silicon)", file: "w-1.0.0-darwin-arm64.pkg", size: "18.2 MB" },
-      { label: "macOS (Intel)", file: "w-1.0.0-darwin-x64.pkg", size: "19.1 MB" },
-      { label: "Linux (x64)", file: "w-1.0.0-linux-x64.tar.gz", size: "17.4 MB" },
-      { label: "Linux (arm64)", file: "w-1.0.0-linux-arm64.tar.gz", size: "17.0 MB" },
-      { label: "Windows (x64)", file: "w-1.0.0-win-x64.msi", size: "21.6 MB" },
+      { label: "macOS (Apple Silicon)", file: "wdtl-2.4.1-darwin-arm64.pkg", size: "18.2 MB" },
+      { label: "macOS (Intel)", file: "wdtl-2.4.1-darwin-x64.pkg", size: "19.1 MB" },
+      { label: "Linux (x64)", file: "wdtl-2.4.1-linux-x64.tar.gz", size: "17.4 MB" },
+      { label: "Linux (arm64)", file: "wdtl-2.4.1-linux-arm64.tar.gz", size: "17.0 MB" },
+      { label: "Windows (x64)", file: "wdtl-2.4.1-win-x64.msi", size: "21.6 MB" },
     ],
   },
-  // {
-  //   version: "2.3.0",
-  //   date: "02 mai 2026",
-  //   notes: "Introduz o comando PIVOT e o conector REST_API (feature rest).",
-  //   platforms: [
-  //     { label: "macOS (Apple Silicon)", file: "w-2.3.0-darwin-arm64.pkg", size: "17.9 MB" },
-  //     { label: "macOS (Intel)", file: "w-2.3.0-darwin-x64.pkg", size: "18.8 MB" },
-  //     { label: "Linux (x64)", file: "w-2.3.0-linux-x64.tar.gz", size: "17.1 MB" },
-  //     { label: "Windows (x64)", file: "w-2.3.0-win-x64.msi", size: "21.2 MB" },
-  //   ],
-  // },
-  // {
-  //   version: "2.2.5",
-  //   date: "14 mar 2026",
-  //   notes: "Correção de vazamento de memória em GROUPBY com muitas chaves distintas.",
-  //   platforms: [
-  //     { label: "macOS (Apple Silicon)", file: "w-2.2.5-darwin-arm64.pkg", size: "17.6 MB" },
-  //     { label: "Linux (x64)", file: "w-2.2.5-linux-x64.tar.gz", size: "16.8 MB" },
-  //     { label: "Windows (x64)", file: "w-2.2.5-win-x64.msi", size: "20.9 MB" },
-  //   ],
-  // },
-  // {
-  //   version: "2.1.0",
-  //   date: "20 jan 2026",
-  //   notes: "Feature sql-engine experimental: consultas SQL sobre frames via DataFusion.",
-  //   platforms: [
-  //     { label: "macOS (Apple Silicon)", file: "w-2.1.0-darwin-arm64.pkg", size: "17.0 MB" },
-  //     { label: "Linux (x64)", file: "w-2.1.0-linux-x64.tar.gz", size: "16.2 MB" },
-  //     { label: "Windows (x64)", file: "w-2.1.0-win-x64.msi", size: "20.1 MB" },
-  //   ],
-  // },
-  // {
-  //   version: "2.0.0",
-  //   date: "03 nov 2025",
-  //   notes: "Primeira versão estável da série 2.x — sintaxe de LET com escalar global em agregações.",
-  //   platforms: [
-  //     { label: "macOS (Intel)", file: "w-2.0.0-darwin-x64.pkg", size: "18.0 MB" },
-  //     { label: "Linux (x64)", file: "w-2.0.0-linux-x64.tar.gz", size: "15.9 MB" },
-  //     { label: "Windows (x64)", file: "w-2.0.0-win-x64.msi", size: "19.7 MB" },
-  //   ],
-  // },
+  {
+    version: "2.3.0",
+    date: "02 mai 2026",
+    notes: "Introduz o comando PIVOT e o conector REST_API (feature rest).",
+    platforms: [
+      { label: "macOS (Apple Silicon)", file: "wdtl-2.3.0-darwin-arm64.pkg", size: "17.9 MB" },
+      { label: "macOS (Intel)", file: "wdtl-2.3.0-darwin-x64.pkg", size: "18.8 MB" },
+      { label: "Linux (x64)", file: "wdtl-2.3.0-linux-x64.tar.gz", size: "17.1 MB" },
+      { label: "Windows (x64)", file: "wdtl-2.3.0-win-x64.msi", size: "21.2 MB" },
+    ],
+  },
+  {
+    version: "2.2.5",
+    date: "14 mar 2026",
+    notes: "Correção de vazamento de memória em GROUPBY com muitas chaves distintas.",
+    platforms: [
+      { label: "macOS (Apple Silicon)", file: "wdtl-2.2.5-darwin-arm64.pkg", size: "17.6 MB" },
+      { label: "Linux (x64)", file: "wdtl-2.2.5-linux-x64.tar.gz", size: "16.8 MB" },
+      { label: "Windows (x64)", file: "wdtl-2.2.5-win-x64.msi", size: "20.9 MB" },
+    ],
+  },
+  {
+    version: "2.1.0",
+    date: "20 jan 2026",
+    notes: "Feature sql-engine experimental: consultas SQL sobre frames via DataFusion.",
+    platforms: [
+      { label: "macOS (Apple Silicon)", file: "wdtl-2.1.0-darwin-arm64.pkg", size: "17.0 MB" },
+      { label: "Linux (x64)", file: "wdtl-2.1.0-linux-x64.tar.gz", size: "16.2 MB" },
+      { label: "Windows (x64)", file: "wdtl-2.1.0-win-x64.msi", size: "20.1 MB" },
+    ],
+  },
+  {
+    version: "2.0.0",
+    date: "03 nov 2025",
+    notes: "Primeira versão estável da série 2.x — sintaxe de LET com escalar global em agregações.",
+    platforms: [
+      { label: "macOS (Intel)", file: "wdtl-2.0.0-darwin-x64.pkg", size: "18.0 MB" },
+      { label: "Linux (x64)", file: "wdtl-2.0.0-linux-x64.tar.gz", size: "15.9 MB" },
+      { label: "Windows (x64)", file: "wdtl-2.0.0-win-x64.msi", size: "19.7 MB" },
+    ],
+  },
 ];
 
 export default function DownloadPage() {
@@ -104,7 +104,7 @@ export default function DownloadPage() {
         </section>
 
         {/* -------- latest release -------- */}
-        <section className="section-tight-v">
+        <section className="section-tight">
           <div className="container">
             <div className={`card ${styles.dlLatest}`}>
               <div className={styles.dlLatestHead}>
@@ -130,31 +130,6 @@ export default function DownloadPage() {
             </div>
           </div>
         </section>
-
-        {/* -------- version history -------- */}
-        {/* <section className="section-v">
-          <div className="container">
-            <h2 className={styles.dlHistoryTitle}>Versões anteriores</h2>
-            <div className={styles.dlHistory}>
-              {older.map((r) => (
-                <details key={r.version} className={styles.dlHistoryItem}>
-                  <summary>
-                    <span className={styles.dlHistoryVersion}>WDTL {r.version}</span>
-                    <span className={styles.dlHistoryDate}>{r.date}</span>
-                  </summary>
-                  <p className={styles.dlHistoryNotes}>{r.notes}</p>
-                  <div className={styles.dlHistoryLinks}>
-                    {r.platforms.map((p) => (
-                      <a key={p.file} href={`/downloads/${p.file}`} download>
-                        {p.label} <span>· {p.size}</span>
-                      </a>
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section> */}
 
         <WavePath variant="divider" />
 
@@ -186,7 +161,7 @@ export default function DownloadPage() {
                   className="btn btn-primary"
                   href="https://github.com/Realclownblack/wdtl-extension/releases"
                   target="_blank"
-                  rel="noreferrer noopener"
+                  rel="noreferrer"
                 >
                   Baixar extensão (v1.0.0)
                 </a>
@@ -194,7 +169,7 @@ export default function DownloadPage() {
                   className="btn btn-ghost"
                   href="https://github.com/Realclownblack/wdtl-extension"
                   target="_blank"
-                  rel="noreferrer noopener"
+                  rel="noreferrer"
                 >
                   Ver no GitHub
                 </a>
@@ -216,6 +191,30 @@ export default function DownloadPage() {
           </div>
         </section>
 
+        {/* -------- version history --------
+        <section className="section">
+          <div className="container">
+            <h2 className={styles.dlHistoryTitle}>Versões anteriores</h2>
+            <div className={styles.dlHistory}>
+              {older.map((r) => (
+                <details key={r.version} className={styles.dlHistoryItem}>
+                  <summary>
+                    <span className={styles.dlHistoryVersion}>WDTL {r.version}</span>
+                    <span className={styles.dlHistoryDate}>{r.date}</span>
+                  </summary>
+                  <p className={styles.dlHistoryNotes}>{r.notes}</p>
+                  <div className={styles.dlHistoryLinks}>
+                    {r.platforms.map((p) => (
+                      <a key={p.file} href={`/downloads/${p.file}`} download>
+                        {p.label} <span>· {p.size}</span>
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section> */}
       </main>
       <Footer />
     </>

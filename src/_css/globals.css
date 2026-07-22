@@ -166,17 +166,8 @@ button:focus-visible {
   position: relative;
 }
 
-.section-v{
-  padding: 50px 0;
-  position: relative;
-}
-
 .section-tight {
   padding: 56px 0;
-}
-
-.section-tight-v{
-  padding: 35px 0;
 }
 
 .card {
