@@ -29,7 +29,7 @@ export default function ProjectsPage() {
 ├── inputFiles/            # CSVs de exemplo: clientes.csv, produtos.csv, vendas.csv
 └── outputFiles/           # para onde o EXPORT deve escrever os resultados`}
       />
-      <p>
+      <p style={{marginTop:"23px"}}>
         O <code>wdtl.config</code> guarda metadados do projeto e caminhos padrão (todos
         relativos à raiz do projeto — a pasta que contém <code>main.w</code>):
       </p>
