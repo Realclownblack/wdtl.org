@@ -1,5 +1,4 @@
 import CodeBlock from "@/_components/CodeBlock";
-import Link from "next/link";
 
 export default function CommandsPage() {
   return (
@@ -7,44 +6,135 @@ export default function CommandsPage() {
       <span className="eyebrow">Documentação</span>
       <h1>Comandos</h1>
       <p className="lede">
-        Referência dos comandos mais usados em um pipeline WDTL. Todos operam sobre um frame já
-        criado com <code>LOAD</code>, e a maioria modifica esse frame em lugar.
+        Referência completa de todos os comandos de um pipeline WDTL. Todos operam sobre um
+        frame já criado com <code>LOAD</code>, e a maioria modifica esse frame em lugar.
       </p>
 
+      {/* ---------------- LOAD ---------------- */}
       <h2 id="load">LOAD — carregando dados</h2>
       <p><code>LOAD &lt;fonte&gt;(&lt;parâmetros&gt;) AS &lt;nome&gt;</code></p>
+
+      <h3>csv()</h3>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Parâmetro</th><th>Padrão</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>path</code></td><td>obrigatório</td><td>Caminho do arquivo .csv</td></tr>
+            <tr><td><code>delimiter</code></td><td><code>,</code></td><td>Caractere separador</td></tr>
+            <tr><td><code>header</code></td><td><code>true</code></td><td>Se a primeira linha tem os nomes das colunas</td></tr>
+            <tr><td><code>encoding</code></td><td><code>utf-8</code></td><td>Codificação do arquivo</td></tr>
+          </tbody>
+        </table>
+      </div>
       <CodeBlock
-        code={`load csv("clientes.csv") as clientes limit_rows=10
+        code={`load csv("clientes.csv") as clientes
 load csv("legado.csv", delimiter=";", encoding="latin-1") as legado
-load excel("relatorio.xlsx", sheet="Janeiro") as jan limit_rows=100
+load csv("brutos.csv", header=false) as brutos   # colunas viram col_0, col_1, col_2...`}
+      />
+
+      <h3>excel(), json(), xml(), parquet()</h3>
+      <CodeBlock
+        code={`load excel("relatorio.xlsx") as relatorio
+load excel("financeiro.xlsx", sheet="Janeiro") as jan
+load excel("dados.xlsx", sheet="Dados", range="A1:F500") as dados
+
 load json("produtos.json") as produtos
-load parquet("dataset_2024.parquet") as dataset
-load postgres("postgres://user:senha@host/db", "SELECT * FROM pedidos") as pedidos
+load json("resposta_api.json", root="/data/items") as items
+
+load xml("catalogo.xml", row_tag="produto") as produtos
+
+load parquet("dataset_2024.parquet") as dataset`}
+      />
+
+      <h3>Bancos de dados (requer --features databases) e APIs</h3>
+      <CodeBlock
+        code={`load postgres("postgres://user:senha@localhost:5432/db",
+  "SELECT id, nome FROM clientes WHERE ativo = true") as clientes
+
+load mysql("mysql://user:senha@localhost:3306/loja", "SELECT * FROM pedidos") as pedidos
+
+load sqlserver("Server=localhost;Database=ERP;User Id=sa;Password=abc",
+  "SELECT * FROM dbo.Produtos") as produtos
+
+load oracle("oracle://user:senha@localhost:1521/XEPDB1", "SELECT * FROM FUNC") as func
+
+load mongodb("mongodb://localhost:27017", "loja", "pedidos") as pedidos
+
+# requer --features rest
 load rest_api("https://api.exemplo.com/v1/produtos") as produtos`}
       />
 
+      {/* ---------------- FILTER ---------------- */}
       <h2 id="filter">FILTER — filtrando linhas</h2>
       <p><code>FILTER &lt;frame&gt; WHERE &lt;expressão_booleana&gt;</code></p>
-      <p>Mantém apenas as linhas onde a expressão é verdadeira. Linhas que avaliam para <code>null</code> são tratadas como falsas e descartadas.</p>
+      <p>Mantém apenas as linhas onde a expressão é verdadeira. Linhas <code>null</code> são tratadas como falsas e descartadas.</p>
       <CodeBlock
-        code={`filter clientes where status = "ativo" → mantém apenas clientes ativos
-filter vendas where valor > 100 and categoria = "eletronicos" → filtra vendas de eletrônicos acima de 100
-filter produtos where regiao in ["SP", "RJ", "MG"] → filtra produtos de regiões específicas
-filter clientes where email is_not_null → mantém apenas clientes com email definido
-filter clientes where email is_null → mantém apenas clientes sem email definido`}
+        code={`filter clientes where status = "ativo"
+filter vendas where valor > 100 and categoria = "eletronicos"
+filter pedidos where not status = "cancelado"
+filter vendas where (canal = "online" or canal = "app") and valor >= 50
+filter produtos where regiao in ["SP", "RJ", "MG"]
+filter clientes where nome like "Jo%"
+filter clientes where email like "%@gmail.com"
+filter clientes where email is_not_null
+filter produtos where len(sku) = 8`}
       />
 
+      {/* ---------------- SELECT ---------------- */}
       <h2 id="select">SELECT — escolhendo colunas</h2>
-      <p><code>SELECT &lt;frame&gt; [COLUMNS] [col1, col2, ...]</code></p>
-      <CodeBlock code={`select clientes [id, nome, email, cidade]  # COLUMNS é opcional`} />
+      <p><code>SELECT &lt;frame&gt; [COLUMNS] [col1, col2, ...]</code>. A palavra <code>COLUMNS</code> é opcional.</p>
+      <CodeBlock
+        code={`select clientes columns [id, nome, email, cidade]
+select clientes [id, nome, email]                   # COLUMNS é opcional
+select vendas [data, cliente_id, valor, categoria]   # também reordena colunas`}
+      />
 
+      {/* ---------------- RENAME ---------------- */}
+      <h2 id="rename">RENAME — renomeando colunas</h2>
+      <p><code>RENAME &lt;frame&gt; &lt;col_antiga&gt; TO &lt;col_nova&gt; [, ...]</code></p>
+      <CodeBlock
+        code={`rename clientes nome to nome_completo
+rename vendas vlr to valor_total, qt to quantidade, dt to data_venda
+
+# depois de um JOIN, para renomear o sufixo _right
+join inner clientes with enderecos on clientes.id = enderecos.cliente_id
+rename clientes cidade_right to cidade_entrega`}
+      />
+      <div className="note">
+        Quando duas tabelas compartilham um nome de coluna (fora a chave do JOIN), a coluna da
+        tabela da direita recebe automaticamente o sufixo <code>_right</code>. Use{" "}
+        <code>RENAME</code> pra dar um nome mais claro a ela.
+      </div>
+
+      {/* ---------------- CAST ---------------- */}
+      <h2 id="cast">CAST — convertendo tipos</h2>
+      <p><code>CAST &lt;frame&gt; &lt;col&gt; AS &lt;Tipo&gt; [, col2 AS Tipo2, ...]</code></p>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Você escreve</th><th>Tipo resultante</th><th>Comportamento</th></tr></thead>
+          <tbody>
+            <tr><td><code>Int32</code></td><td>Int32</td><td>Trunca decimais para inteiro de 32 bits</td></tr>
+            <tr><td><code>Int64</code> / <code>int</code> / <code>integer</code></td><td>Int64</td><td>Trunca decimais para inteiro de 64 bits</td></tr>
+            <tr><td><code>Float32</code></td><td>Float32</td><td>Converte para decimal de 32 bits</td></tr>
+            <tr><td><code>Float64</code> / <code>float</code> / <code>double</code></td><td>Float64</td><td>Converte para decimal de 64 bits</td></tr>
+            <tr><td><code>String</code> / <code>text</code> / <code>utf8</code></td><td>Utf8</td><td>Qualquer valor vira texto</td></tr>
+            <tr><td><code>Bool</code> / <code>boolean</code></td><td>Boolean</td><td><code>&quot;true&quot;</code>/<code>&quot;1&quot;</code> → true; <code>&quot;false&quot;</code>/<code>&quot;0&quot;</code> → false</td></tr>
+            <tr><td><code>Date</code></td><td>Date32</td><td>Interpreta como data</td></tr>
+            <tr><td><code>Timestamp</code> / <code>datetime</code></td><td>Timestamp</td><td>Interpreta como data e hora</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <CodeBlock code={`cast vendas valor as Float64, quantidade as Int64
+cast clientes ativo as Boolean
+cast produtos preco as Float64, estoque as Int64, disponivel as Boolean`} />
+      <div className="note">
+        Se um valor não puder ser convertido (ex: texto <code>&quot;abc&quot;</code> para{" "}
+        <code>Float64</code>), a célula vira <code>null</code> sem interromper o pipeline.
+      </div>
+
+      {/* ---------------- JOIN ---------------- */}
       <h2 id="join">JOIN — combinando tabelas</h2>
       <p><code>JOIN [INNER|LEFT|RIGHT|FULL] &lt;esquerda&gt; WITH &lt;direita&gt; ON &lt;esquerda&gt;.col = &lt;direita&gt;.col</code></p>
-      <CodeBlock
-        code={`join inner clientes with vendas on clientes.id = vendas.cliente_id
-join left  clientes with vendas on clientes.id = vendas.cliente_id
-join a with b on a.id = b.id inner as resultado`}
-      />
       <div className="table-wrap">
         <table>
           <thead><tr><th>Tipo</th><th>O que retorna</th></tr></thead>
@@ -56,199 +146,271 @@ join a with b on a.id = b.id inner as resultado`}
           </tbody>
         </table>
       </div>
+      <CodeBlock
+        code={`join inner clientes with vendas on clientes.id = vendas.cliente_id
+join left  clientes with vendas on clientes.id = vendas.cliente_id
+join a with b on a.id = b.id inner as resultado   # tipo depois + as`}
+      />
+      <h3>Múltiplas tabelas em um único JOIN</h3>
+      <p>
+        <code>WITH</code> aceita uma lista de frames separada por vírgulas; <code>ON</code>{" "}
+        aceita uma lista correspondente de condições — uma por tabela, na mesma ordem.
+      </p>
+      <CodeBlock
+        code={`join clientes with vendas_2024, baes, hugos
+  on clientes.id = vendas_2024.id,
+     clientes.is_baes = baes.id,
+     clientes.id_hugos = hugos.id
+  as clientes_completo`}
+      />
+      <div className="note">
+        Se o número de tabelas em <code>WITH</code> não bater com o número de condições em{" "}
+        <code>ON</code>, o erro aparece na hora de compilar (parse), não em tempo de execução.
+      </div>
 
+      {/* ---------------- GROUPBY ---------------- */}
       <h2 id="groupby">GROUPBY + AGGREGATE</h2>
       <p>Agrupa linhas pelas colunas-chave e calcula agregações para cada grupo.</p>
       <CodeBlock
-        code={`groupby vendas [cidade, categoria] aggregate 
-  receita = sum(valor),
-  pedidos = count(id),
-  ticket_medio = avg(valor),
-  clientes_unicos = count_distinct(cliente_id)`}
+        code={`groupby vendas [cidade, categoria, ano] aggregate
+  receita          = sum(valor),
+  pedidos          = count(id),
+  ticket_medio     = avg(valor),
+  maior_venda      = max(valor),
+  menor_venda      = min(valor),
+  clientes_unicos  = count_distinct(cliente_id)
+
+groupby experimento [grupo] aggregate
+  media     = avg(resultado),
+  desvio    = stddev(resultado),
+  variancia = variance(resultado)`}
       />
 
+      {/* ---------------- SORT ---------------- */}
       <h2 id="sort">SORT — ordenando</h2>
-      <p><code>SORT &lt;frame&gt; BY col1 [ASC|DESC] [, col2 [ASC|DESC], ...]</code></p>
-      <CodeBlock code={`sort clientes by estado asc, cidade asc, nome asc`} />
+      <p><code>SORT &lt;frame&gt; BY col1 [ASC|DESC] [, col2 [ASC|DESC], ...]</code>. <code>ASC</code> é o padrão.</p>
+      <CodeBlock code={`sort produtos by nome
+sort clientes by estado asc, cidade asc, nome asc
+sort produtos by estoque asc, preco desc`} />
 
+      {/* ---------------- DEDUPLICATE ---------------- */}
+      <h2 id="deduplicate">DEDUPLICATE — removendo duplicados</h2>
+      <p><code>DEDUPLICATE &lt;frame&gt; [ON col1 [, col2, ...]]</code>. Mantém a primeira ocorrência.</p>
+      <CodeBlock code={`deduplicate clientes                         # linhas 100% idênticas
+deduplicate clientes on email                 # considera só a coluna email
+deduplicate pedidos on cliente_id, produto_id`} />
+
+      {/* ---------------- PIVOT ---------------- */}
+      <h2 id="pivot">PIVOT — tabelas dinâmicas</h2>
+      <p><code>PIVOT &lt;frame&gt; ON col [VALUES [v1, v2]] AGGREGATE func(col_valor)</code></p>
+      <p>Transforma os valores distintos de <code>col</code> em novas colunas. <code>VALUES</code> é opcional — sem ele, o WDTL descobre os valores automaticamente.</p>
+      <CodeBlock
+        code={`# frame 'vendas': (cidade, mes, valor)
+pivot vendas on mes values ["jan", "fev", "mar"] aggregate sum(valor)
+# resultado: (cidade, jan, fev, mar)
+
+pivot vendas on mes aggregate sum(valor)   # descobre os valores sozinho
+pivot vendas on categoria aggregate avg(valor)`}
+      />
+
+      {/* ---------------- LET ---------------- */}
       <h2 id="let">LET — colunas computadas</h2>
-      <p>Adiciona uma coluna computada ao frame, referenciando colunas existentes, operadores e funções.</p>
+      <p><code>LET &lt;frame&gt; &lt;nova_coluna&gt; = &lt;expressão&gt;</code></p>
       <CodeBlock
         code={`let vendas margem = (preco - custo) / preco * 100
-let clientes componente = capitalize(nome, "title_case") → "Joao Silva"
-let clientes componente = capitalize(nome, "snake_case")  → "joao_silva"
-let clientes componente = capitalize(nome, "pascal_case")  → "JoaoSilva"
-let clientes componente = capitalize(nome, "sentence_case")  → "Joao silva"
-let clientes componente = capitalize(nome, "kebab_case") → "joao-silva"
-let clientes componente = capitalize(nome, "camel_case") → "joaoSilva"
-let vendas faixa = if valor > 1000 then "alto" else "normal" end`}
-      />
-      <br />
-      <p>Aplicar Aggregate sem GROUPBY na criação de uma nova coluna.</p>
-      <CodeBlock
-        code={`let clientes total = count(*) → conta todas as linhas
-let clientes total_ids = count(id) → conta linhas com valores não nulos na coluna
-let clientes media_sal = avg(salario) → calcula a média da coluna salario
-let clientes soma = sum(valor) → calcula a soma da coluna valor
-let clientes unicos = count_distinct(cidade) → conta valores únicos na coluna
-let clientes maior = max(salario) → encontra o valor máximo na coluna salario
-let clientes dp = stddev(salario) → calcula o desvio padrão da coluna salario`}
-      />
-       <br />
-      <p>Mais funções para criação de colunas.</p>
-      <CodeBlock
-        code={`let clientes nome = trim(nome) → remove espaços no início e fim
-let clientes email = lower(trim(email)) → deixa tudo minúsculo
-let clientes emailP = upper(email) → deixa tudo maiúsculo
-let clientes junto = concat(email,"-",nome) → concatena strings
-let clientes valor_fmt = round(idade, 2) → arredonda para 2 casas decimais
-let clientes valor_int = round(18.677, 0) → arredonda para o inteiro mais próximo
-let clientes contato = coalesce(email,tel) → retorna o primeiro valor não nulo`}
-      />
+let clientes nome_fmt = capitalize(nome, "title_case")
+let clientes contato = coalesce(celular, telefone_fixo, email)
+let vendas faixa = if valor > 1000 then "alto" else "normal" end
 
-             <br />
-      <p>Mais funções para criação de extratos de dados das colunas.</p>
-      <CodeBlock
-        code={`let clientes nome2 = length(nome) → tamanho da string
-let clientes inicio = first_chars(codigo, 5) → ESQUERDA
-let clientes fim = last_chars(codigo, 5) → DIREITA
-let clientes trecho = text_range(codigo, 0, 4) → EXT.TEXTO, 0-based
-let clientes usuario = text_before(email, "@") → tudo antes do delimitador
-let clientes dominio = text_after(email, "@") → tudo depois do delimitador
-let clientes ddd = text_between(telefone, "(", ")") → entre dois delimitadores
-let clientes parte = text_before("a@b@c", "@", 1) → "a@b" (pula a 1ª ocorrência)
-let clientes parte = text_after("a@b@c", "@", 1) → "c"
-let clientes ddd2  = text_between(tel, "(", ")", 1) → pula o 1º par de parênteses`}
+# funções de agregação como escalar global (sem GROUPBY)
+let vendas total_geral = sum(valor)
+let vendas pct_do_total = valor / sum(valor) * 100`}
       />
-      
-      <h2 id="skip-limit">SKIP - LIMIT — pular linhas - limitar linhas</h2>
-      <p><code>LIMIT &lt;frame&gt; &lt;N&gt;</code></p>
-      <p><code>SKIP &lt;frame&gt; &lt;N&gt;</code></p>
-      <CodeBlock
-        code={`limit dados 50 → mantém apenas as 50 primeiras linhas
-skip dados 5 → descarta as 5 primeiras linhas`}
-      />
+      <div className="note">
+        <strong>Funções de agregação em LET —</strong> <code>sum</code>, <code>avg</code>,{" "}
+        <code>count</code>, <code>count_distinct</code>, <code>max</code>, <code>min</code>,{" "}
+        <code>first</code>, <code>last</code>, <code>stddev</code> e <code>variance</code>{" "}
+        também funcionam direto em <code>LET</code> sem <code>GROUPBY</code> — nesse caso
+        calculam um <strong>escalar global</strong> sobre o frame inteiro e repetem o mesmo
+        valor em toda linha. Veja <a href="/docs/functions#aggregate">Funções agregadas</a>.
+      </div>
 
-      <h2 id="rename">RENAME — renomeando colunas</h2>
-      <p><code>RENAME &lt;frame&gt; &lt;coluna_antiga&gt; TO &lt;coluna_nova&gt;</code></p>
+      {/* ---------------- MATCH ---------------- */}
+      <h2 id="match">MATCH — mapeamento de valor para valor</h2>
+      <p>
+        Uma alternativa mais limpa a um <code>IF/THEN/ELSE</code> encadeado quando você está
+        mapeando valores (ou faixas de valores) específicos para um resultado. É usado como
+        expressão, então funciona em qualquer lugar que <code>LET</code> aceite uma.
+      </p>
       <CodeBlock
-        code={`rename clientes id TO cliente_id `}
-      />
+        code={`let vendas faixa = match qtd {
+    1     => "Pouco",
+    2 | 3 => "Um pouquinho",
+    4..10 => "Um bocado",
+    _     => "Muito"
+}
 
-      <h2 id="cast">CAST — convertendo tipos</h2>
-      <p><code>CAST &lt;frame&gt; &lt;coluna&gt; AS &lt;tipo&gt;</code></p>
+let pedidos status_pt = match status {
+    "pending"   => "Pendente",
+    "shipped"   => "Enviado",
+    "delivered" => "Entregue",
+    _           => "Desconhecido"
+}`}
+      />
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Padrão</th><th>Combina com</th></tr></thead>
+          <tbody>
+            <tr><td><code>1</code>, <code>&quot;A&quot;</code></td><td>Um único valor literal (número, texto, booleano)</td></tr>
+            <tr><td><code>1 | 2 | 3</code></td><td>Qualquer um de vários literais, separados por <code>|</code></td></tr>
+            <tr><td><code>4..10</code></td><td>Faixa numérica — <strong>inclusiva nas duas pontas</strong> (inclui o 4 e o 10)</td></tr>
+            <tr><td><code>_</code></td><td>Curinga — obrigatório, e sempre por último</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="note">
+        <code>_</code> é obrigatório e precisa ser o último braço. Os braços são checados de
+        cima pra baixo — o primeiro que combinar, vence. Internamente <code>MATCH</code> vira
+        uma cadeia de <code>IF/THEN/ELSE</code> em tempo de compilação — é açúcar sintático.
+      </div>
+
+      {/* ---------------- LIMIT & SKIP ---------------- */}
+      <h2 id="limit-skip">LIMIT &amp; SKIP — paginação</h2>
       <CodeBlock
-        code={`cast vendas valor AS float`}
-      />
+        code={`sort vendas by total desc
+limit vendas 100                # top 100 depois de ordenar
 
-      <h2 id="deduplicate">DEDUPLICATE — removendo duplicados</h2>
-      <p><code>DEDUPLICATE &lt;frame&gt; [ON col1, col2, ...]</code></p>
+skip dados_brutos 5              # pula 5 linhas de metadados no início
+
+# paginação: página 3 de 50 linhas (linhas 101–150)
+skip resultado 100
+limit resultado 50`}
+      />
+      <div className="note">
+        A ordem importa: <code>SKIP</code> e <code>LIMIT</code> agem sobre o estado atual do
+        frame, então normalmente vêm depois de <code>SORT</code> e <code>FILTER</code>.
+      </div>
+
+      {/* ---------------- DROP ---------------- */}
+      <h2 id="drop">DROP COLUMN &amp; ROW — apagando colunas e linhas</h2>
       <CodeBlock
-        code={`deduplicate clientes on id`}
-      />
+        code={`drop column clientes [telefone, categoria]
 
-      <h2 id="pivolt">PIVOT — pivotando dados</h2>
-      <p><code>PIVOT &lt;frame&gt; ON &lt;coluna&gt; [VALUES [v1, v2]] AGGREGATE &lt;função&gt;(&lt;coluna_valor&gt;)</code></p>
-      <CodeBlock
-        code={`pivot vendas on categoria values ["Produto A", "Produto B"] aggregate sum(valor)`}
+drop row clientes where ativo = false
+drop row clientes where wid in [2, 4, 9]
+drop row clientes where wid = 4 and ativo = true`}
       />
+      <div className="note">
+        <code>wid</code> é o índice interno de linha (row identifier) — útil quando você
+        precisa apagar linhas por posição em vez de por valor de coluna.
+      </div>
 
-      <h2 id="drop">DROP — removendo colunas ou linhas</h2>
-      <p><code>DROP COLUMN &lt;frame&gt; [c1, c2, ...]</code></p>
-      <p><code>DROP ROW &lt;frame&gt; WHERE &lt;condition&gt;</code></p>
-      <CodeBlock
-        code={`drop column vendas id
-drop row vendas where id is null → remove linhas onde o id é nulo
-drop row vendas where wid = 5 → usa wid para identificar a linha`}
-      />
+      {/* ---------------- PROMOTE ROW ---------------- */}
+      <h2 id="promote">PROMOTE ROW — transformar linha em cabeçalho</h2>
+      <p>Útil para arquivos onde o cabeçalho de verdade não é a primeira linha.</p>
+      <CodeBlock code={`promote row clientes 0
+promote row clientes where wid = 5`} />
 
-      <h2 id="promoterow">PROMOTE ROW — promovendo linha</h2>
-      <p><code>PROMOTE ROW &lt;frame&gt; &lt;N&gt;</code></p>
-      <CodeBlock
-        code={`promote row vendas 5
-promote row vendas where wid = 5`}
-      />
-
+      {/* ---------------- REPLACE ---------------- */}
       <h2 id="replace">REPLACE — substituindo valores</h2>
-      <p><code>REPLACE IN &lt;frame&gt; COLUMN &lt;coluna&gt; &lt;from&gt; WITH &lt;to&gt;</code></p>
-      <p><code>REPLACE IN &lt;frame&gt; COLUMN &lt;coluna&gt; &lt;SUBSTRING&gt; &lt;from&gt; WITH &lt;to&gt;</code></p>
       <CodeBlock
-        code={`replace in vendas column status "pendente" with "concluído"
-replace empty in dados column cidade with "Não informado"
-replace empty in dados column ativo with false
-replace in dados column valor null with -1.0
+        code={`replace in dados column cidade "sp" with "São Paulo"
 replace in dados column quantidade 0 with null
-replace in dados column telefone substring "#" with "(+55)"`}
+replace in dados column valor null with -1.0
+replace empty in dados column cidade with "Não informado"
+replace empty in dados column ativo with false`}
+      />
+      <div className="note">
+        <strong>REPLACE vs REPLACE ... SUBSTRING —</strong> a forma sem <code>substring</code>{" "}
+        só substitui quando a <strong>célula inteira</strong> bate exatamente com o valor
+        (<code>&quot;sp&quot;</code> não combina com <code>&quot;São Paulo, sp&quot;</code>). Use{" "}
+        <code>substring</code> pra substituir um trecho de texto em qualquer lugar dentro da
+        string, em todas as ocorrências.
+      </div>
+      <CodeBlock
+        code={`replace in clientes column telefone substring "#" with "((+55))"
+# "#777900"  → "((+55))777900"
+
+replace in produtos column descricao substring "antigo" with "novo"
+# "produto antigo aqui" → "produto novo aqui"`}
       />
 
-      <h2 id="split">SPLIT — dividindo colunas</h2>
-      <p><code>SPLIT IN &lt;frame&gt; COLUMN &lt;coluna&gt; BY DELIMITER &lt;delimitador&gt; INTO COLUMNS [c1, c2]</code></p>
+      {/* ---------------- SPLIT ---------------- */}
+      <h2 id="split">SPLIT — dividindo colunas ou linhas</h2>
       <CodeBlock
-        code={`"João;Silva;Souza" → primeiro = "João", segundo = "Silva" (Souza descartado)
-split in vendas column endereco by delimiter "," into columns [rua, numero] →
-
-"01310-100" → parte1 = "01310", parte2 = "-100"
-split in dados column cep by chars 5 into columns [parte1, parte2]
-
-"ABC123" → a = "ABC", b = "123", c = null (só 2 partes)
-split in dados column codigo by positions [0, 3, 6] into columns [a, b, c]
-
-"joaoSilva" → test1 = "joao", test2 = "Silva"
-split in dados column nome_camel by lower_to_upper into columns [test1, test2]
-
-"joaoSilva" → 2 linhas: tag = "joao" | tag = "Silva"
+        code={`split in dados column nome_completo by delimiter ";" into columns [primeiro, segundo]
 split in dados column nome_camel by lower_to_upper into rows as tag
-
-"DFATelecom" → parte11 = "DFA", parte22 = "elecom"
-split in dados column sigla_upper by upper_to_lower into columns [parte11, parte22]
-
-"123ABC" → numeros = "123", letras = "ABC"
-split in dados column ref_mista by digit_to_alpha into columns [numeros, letras]
-
- "ABC123" → letras1 = "ABC", numeros2 = "123"
-split in dados column codigo by alpha_to_digit into columns [letras1, numeros2]`}
+split in dados column cep by chars 5 into columns [parte1, parte2]
+split in dados column codigo by positions [0, 3, 6] into columns [a, b, c]
+split in dados column ref_mista by digit_to_alpha into columns [numeros, letras]`}
       />
+      <p>
+        Modos de divisão disponíveis: <code>delimiter</code>, <code>chars</code>,{" "}
+        <code>positions</code>, <code>lower_to_upper</code>, <code>upper_to_lower</code>,{" "}
+        <code>digit_to_alpha</code>, <code>alpha_to_digit</code> — em <code>into columns</code>{" "}
+        ou <code>into rows</code>.
+      </p>
 
-      <h2 id="append">APPEND — adicionando linhas</h2>
-      <p><code>APPEND &lt;base&gt; FROM &lt;frame2&gt; [&lt;frame3&gt;, ...]</code></p>
-      <CodeBlock
-        code={`append vendas FROM novas_vendas → adiciona as linhas de novas_vendas a vendas`}
-      />
+      {/* ---------------- APPEND ---------------- */}
+      <h2 id="append">APPEND — juntando linhas de outros frames</h2>
+      <CodeBlock code={`append vendas_2024 from vendas_2023
+append vendas_2024 from vendas_2023, vendas_2022 as historico`} />
 
-      <h2 id="copy">COPY — criando uma cópia</h2>
-      <p><code>COPY &lt;frame&gt; AS &lt;new&gt;</code></p>
-      <CodeBlock
-        code={`copy vendas as vendas_copia → cria uma cópia do frame vendas seria como branch`}
-      />
+      {/* ---------------- COPY ---------------- */}
+      <h2 id="copy">COPY — copiando um frame</h2>
+      <p>Cria uma cópia independente de um frame, útil antes de uma transformação arriscada.</p>
+      <CodeBlock code={`copy clientes as clientes_backup`} />
 
-      <h2 id="index">INDEX — criando um índice</h2>
-      <p><code>INDEX &lt;frame&gt; &lt;new col&gt; WHERE index_range(&lt;n&gt;,&lt;n&gt;)</code></p>
-      <p><code>INDEX &lt;frame&gt; &lt;new col&gt; WHERE index_group(&lt;condition&gt;, &lt;column&gt;, &lt;column&gt;)</code></p>
-      <CodeBlock
-        code={`let clientes idx  = index_range(0, *) → 0,1,2,3,4,5...
-let clientes idx2 = index_range(10, *) → 10,11,12,13...
-let clientes idx3 = index_range(0, 3) → 0,1,2,3,null,null...
-let clientes total = index_group("sum", salario, idade) → preco[i] + frete[i]
-let clientes nome = index_group("concat", nome, email) → concatena, linha a linha`}
-      />
+      {/* ---------------- PREVIEW ---------------- */}
+      <h2 id="preview">PREVIEW — visualizando no terminal</h2>
+      <p>Mostra o frame no estágio atual da transformação, direto no terminal.</p>
+      <CodeBlock code={`preview clientes rows 10`} />
 
+      {/* ---------------- EXPORT ---------------- */}
       <h2 id="export">EXPORT — gravando o resultado</h2>
       <p><code>EXPORT &lt;frame&gt; &lt;destino&gt;(&lt;parâmetros&gt;)</code></p>
       <CodeBlock
         code={`export resultado csv("saida.csv")
 export resultado excel("relatorio.xlsx", sheet="Resumo")
-export resultado postgres("postgres://etl:senha@db/loja", "tabela_destino")`}
+export resultado json("saida.json")
+export resultado parquet("saida.parquet")
+
+# requer --features databases
+export resultado postgres("postgres://user:senha@host/db", "tabela_destino")`}
       />
 
-      <h2 id="preview">PREVIEW — visualizando o resultado</h2>
-      <p><code>PREVIEW &lt;frame&gt; rows &lt;n&gt;</code></p>
+      {/* ---------------- SET ---------------- */}
+      <h2 id="set">SET — configurações do pipeline</h2>
+      <p>Define metadados do pipeline. Não afeta os dados, mas fica disponível para ferramentas externas.</p>
       <CodeBlock
-        code={`preview vendas rows 10`}
+        code={`set nome_pipeline = "Relatorio Mensal de Vendas"
+set versao = 2
+set debug = true
+set timezone = "America/Sao_Paulo"`}
+      />
+      <h3>name e description — chaves especiais</h3>
+      <p>
+        Essas duas chaves aparecem no resumo exibido pela CLI (<code>wdtl run</code>,{" "}
+        <code>wdtl preview</code>) em vez de irem para o mapa genérico de configurações:
+      </p>
+      <CodeBlock
+        code={`set name = "vendas_mensal"
+set description = "Consolida vendas por cidade e categoria"`}
+      />
+      <CodeBlock
+        lang="text"
+        title="terminal"
+        code={`┌────────────────────────────────────────────────────────┐
+│  name: vendas_mensal                                    │
+│  description: Consolida vendas por cidade e categoria   │
+│  frames: 3 created                                      │
+│  steps: 7 applied                                       │
+│  duration: 42ms                                         │
+└────────────────────────────────────────────────────────┘`}
       />
 
-
+      {/* ---------------- CHEAT SHEET ---------------- */}
       <h2 id="cheatsheet">Cheat sheet completo</h2>
-      <p>Todos os comandos disponíveis, em ordem de uso típico:</p>
       <CodeBlock
         lang="text"
         title="cheat-sheet"
@@ -263,6 +425,7 @@ SORT <frame> BY c1 [ASC|DESC] [, c2 [ASC|DESC], ...]
 DEDUPLICATE <frame> [ON c1, c2, ...]
 PIVOT <frame> ON col [VALUES [v1, v2]] AGGREGATE func(col_valor)
 LET <frame> nova_col = <expressão>
+MATCH <expressão> { padrão => resultado, ..., _ => padrão }
 LIMIT <frame> N
 SKIP <frame> N
 DROP column <frame> [c1, c2]
@@ -278,13 +441,12 @@ SET chave = valor
 # comentário`}
       />
 
-      {/* <div className="note">
-        <strong>Faltou algum comando? —</strong> <code>RENAME</code>, <code>CAST</code>,{" "}
-        <code>DEDUPLICATE</code>, <code>PIVOT</code>, <code>DROP</code>, <code>PROMOTE ROW</code>,{" "}
-        <code>REPLACE</code>, <code>SPLIT</code>, <code>APPEND</code>, <code>COPY</code> e{" "}
-        <code>PREVIEW</code> seguem a mesma lógica dos comandos acima — veja o cheat sheet e os{" "}
-        <Link href="/docs/examples">exemplos</Link> para vê-los em ação.
-      </div> */}
+      <div className="note">
+        <strong>Funções (não comandos) —</strong> <code>upper</code>, <code>capitalize</code>,{" "}
+        <code>text_before</code>, <code>index_range</code>, <code>sum</code> e todas as demais
+        funções usadas dentro de <code>LET</code> e <code>WHERE</code> estão documentadas em{" "}
+        <a href="/docs/functions">Funções</a>.
+      </div>
     </article>
   );
 }

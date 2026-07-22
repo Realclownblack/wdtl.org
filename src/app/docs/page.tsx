@@ -71,12 +71,22 @@ export default function DocsIntro() {
         <li><strong>Execução de cima para baixo</strong> — um script é apenas uma lista de instruções rodadas em ordem; não há paralelismo implícito.</li>
       </ul>
 
+      <div className="note">
+        <strong>Pipeline crescendo? —</strong> rode <code>wdtl new nome_do_projeto</code> pra
+        gerar uma estrutura de projeto completa (pastas, <code>main.w</code>, CSVs de exemplo) e
+        organizar vários arquivos <code>.w</code> que rodam juntos. Veja{" "}
+        <Link href="/docs/projects">Projetos (main.w)</Link>.
+      </div>
+
       <h2>Para onde ir a seguir</h2>
       <ul>
-        <li><Link href="/docs/installation">Instalação</Link> — compile o binário e rode seu primeiro pipeline.</li>
+        <li><Link href="/docs/installation">Instalação</Link> — baixe o binário e rode seu primeiro pipeline.</li>
         <li><Link href="/docs/syntax">Sintaxe &amp; tipos</Link> — comentários, identificadores, tipos e o motor de expressões.</li>
-        <li><Link href="/docs/pipes">Comandos</Link> — referência dos principais comandos do pipeline.</li>
+        <li><Link href="/docs/pipes">Comandos</Link> — referência de todos os comandos do pipeline, do LOAD ao SET.</li>
+        <li><Link href="/docs/functions">Funções</Link> — texto, extração de texto, índice, numéricas e agregadas.</li>
+        <li><Link href="/docs/projects">Projetos (main.w)</Link> — organize pipelines maiores com <code>wdtl new</code>.</li>
         <li><Link href="/docs/examples">Exemplos</Link> — receitas completas prontas para adaptar.</li>
+        <li><Link href="/docs/errors">Erros comuns</Link> — o que cada tag de erro significa e como corrigir.</li>
       </ul>
     </article>
   );
