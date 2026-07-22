@@ -13,8 +13,12 @@ export default function CommandsPage() {
       {/* ---------------- LOAD ---------------- */}
       <h2 id="load">LOAD — carregando dados</h2>
       <p><code>LOAD &lt;fonte&gt;(&lt;parâmetros&gt;) AS &lt;nome&gt;</code></p>
-
-      <h3>csv()</h3>
+      <h3><code>limit_rows=&lt;n&gt;</code> parâmetro para limitar a quantidade de linhas carregadas</h3>
+      <CodeBlock
+        code={`load csv("clientes.csv") as clientes limit_rows = 50`}
+      />
+      
+      <h3 style={{marginBottom:"23px"}}>csv()</h3>
       <div className="table-wrap">
         <table>
           <thead><tr><th>Parâmetro</th><th>Padrão</th><th>Descrição</th></tr></thead>

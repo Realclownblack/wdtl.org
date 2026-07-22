@@ -22,7 +22,7 @@ groupby dados [categoria] aggregate
 
 export dados csv("resultado.csv")`}
       />
-      <p>
+      <p style={{marginTop:"23px"}}>
         <strong>Identificadores</strong> (nomes de frames e colunas) começam com uma letra ou
         underscore, seguidos de letras, dígitos ou underscores. Exemplos válidos:{" "}
         <code>vendas</code>, <code>cliente_id</code>, <code>_temp</code>, <code>total2024</code>.
